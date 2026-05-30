@@ -72,13 +72,13 @@ export const POST = withKybRateLimit(async (req: NextRequest) => {
     });
 
     if (!incorporationCertificatePath) {
-      throw new ValidationError("Incorporation certificate path is required", {
+      throw new ValidationError("Validation failed", {
         fieldErrors: { incorporationCertificatePath: "Path is required" },
       });
     }
 
     if (!memorandumArticlePath) {
-      throw new ValidationError("Memorandum & Article of Association path is required", {
+      throw new ValidationError("Validation failed", {
         fieldErrors: { memorandumArticlePath: "Path is required" },
       });
     }

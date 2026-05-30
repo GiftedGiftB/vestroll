@@ -20,11 +20,17 @@ export class JWTService {
   }
 
   private static get ACCESS_SECRET() {
-    const secret = process.env.JWT_ACCESS_SECRET || process.env.JWT_SECRET || "vestroll-fallback-secret";
+    const secret = process.env.JWT_ACCESS_SECRET || process.env.JWT_SECRET;
+    if (!secret) {
+      throw new Error("JWT_ACCESS_SECRET is not configured");
+    }
     return new TextEncoder().encode(secret);
   }
   private static get REFRESH_SECRET() {
-    const secret = process.env.JWT_REFRESH_SECRET || process.env.JWT_SECRET || "vestroll-fallback-secret";
+    const secret = process.env.JWT_REFRESH_SECRET || process.env.JWT_SECRET;
+    if (!secret) {
+      throw new Error("JWT_REFRESH_SECRET is not configured");
+    }
     return new TextEncoder().encode(secret);
   }
   private static get ACCESS_EXPIRATION() {

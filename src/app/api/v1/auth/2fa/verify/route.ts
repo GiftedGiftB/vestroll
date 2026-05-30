@@ -77,9 +77,9 @@ export async function POST(req: NextRequest) {
       return ApiResponse.error("User not found", 404);
     }
 
-    const accessToken = AuthUtils.generateToken(user.id, user.email);
+    const accessToken = await AuthUtils.generateToken(user.id, user.email);
 
-    const refreshToken = AuthUtils.generateToken(user.id, user.email);
+    const refreshToken = await AuthUtils.generateToken(user.id, user.email);
 
     return ApiResponse.success(
       {

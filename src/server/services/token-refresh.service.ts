@@ -1,7 +1,8 @@
 import { db } from "../db";
 import { sessions, users } from "../db/schema";
 import { eq } from "drizzle-orm";
-import { JWTService } from "./jwt.service";
+import { JWTVerificationService } from "./jwt-verification.service";
+import { JWTTokenService } from "./jwt-token.service";
 import { PasswordVerificationService } from "./password-verification.service";
 import {
     ExpiredTokenError,
@@ -16,7 +17,7 @@ export class TokenRefreshService {
 
         let payload;
         try {
-            payload = await JWTService.verifyRefreshToken(refreshToken);
+            payload = await JWTVerificationService.verify(refreshToken);
         } catch (error) {
             Logger.error("Token refresh verification failed", { ipAddress, error: String(error) });
             throw error;
@@ -55,16 +56,19 @@ export class TokenRefreshService {
             throw new InternalAuthError("User not found");
         }
 
-        const accessToken = await JWTService.generateAccessToken({
+        const accessToken = await JWTTokenService.generateAccessToken({
             userId: user.id,
             email: user.email,
         });
 
-        const newRefreshToken = await JWTService.generateRefreshToken({
-            userId: user.id,
-            email: user.email,
-            sessionId
-        });
+        const newRefreshToken = await JWTTokenService.generateRotatedRefreshToken(
+            {
+                userId: user.id,
+                email: user.email,
+                sessionId,
+            },
+            Math.floor(Date.now() / 1000) + 7 * 24 * 60 * 60,
+        );
 
         const newRefreshTokenHash = await PasswordVerificationService.hash(newRefreshToken);
 

@@ -36,7 +36,7 @@ export function withHandler<T = any>(
       const instance = req?.nextUrl?.pathname ?? "unknown";
       const method = req?.method ?? "UNKNOWN";
 
-      Logger.info(`[Request] ${method} ${instance}`);
+      Logger.info?.(`[Request] ${method} ${instance}`);
 
       const metadata: RequestMetadata = {
         ipAddress: AuthUtils.getClientIp(req),
@@ -69,7 +69,7 @@ export function withHandler<T = any>(
       const response = await handler!(req, { ...ctx, body, metadata });
       response.headers.set("X-Response-Id", responseId);
 
-      Logger.info(`[Success] ${method} ${instance}`, {
+      Logger.info?.(`[Success] ${method} ${instance}`, {
         responseId,
         status: response.status,
       });
@@ -81,7 +81,7 @@ export function withHandler<T = any>(
        const responseId = crypto.randomUUID();
 
        if (error instanceof AppError) {
-         Logger.error(`[App Error] ${method} ${instance}`, {
+         Logger.error?.(`[App Error] ${method} ${instance}`, {
            responseId,
            type: error.name,
            message: error.message,
@@ -97,7 +97,7 @@ export function withHandler<T = any>(
          return response;
        }
 
-       Logger.error(`[Unhandled Error] ${method} ${instance}`, {
+       Logger.error?.(`[Unhandled Error] ${method} ${instance}`, {
          message: error instanceof Error ? error.message : String(error),
          stack: error instanceof Error ? error.stack : undefined,
          responseId,
